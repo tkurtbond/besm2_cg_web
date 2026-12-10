@@ -138,6 +138,16 @@ bad-yaml H-S 1
 bad-yaml 1 1
 bad-yaml b 1
 bad-yaml l 1
+casefold-2e check 1
+casefold-2e fill 0
+casefold-2e grid 0
+casefold-2e t 0
+casefold-2e m 0
+casefold-2e H 0
+casefold-2e H-S 0
+casefold-2e 1 0
+casefold-2e b 0
+casefold-2e l 0
 composite-2e check 1
 composite-2e fill 0
 composite-2e grid 0

@@ -1,0 +1,34 @@
+- name: Sofía Weiß — Σκιά
+  stats:
+  - name: Body
+    value: 4
+    points: 8
+    overrides:
+    - points
+  attributes:
+  - name: Élan
+    level: 1
+    points: 1
+    overrides:
+    - points
+  - name: éclair
+    level: 2
+    points: 2
+    overrides:
+    - points
+  defects:
+  - name: Ärger
+    points: -1
+  - name: ängst
+    points: -2
+  skills:
+  - name: Σκιά
+    level: 1
+    points: 1
+    overrides:
+    - points
+  - name: σάλος
+    level: 2
+    points: 2
+    overrides:
+    - points

@@ -93,7 +93,14 @@ make release         # a signed tag and a GitHub release: only with the user's g
   `testdata/cg/` is besm2_cg_po's `test/data/`. A fixture changes in
   its own repo first, then down the chain to here. Likewise
   `test/golden/` is only ever refreshed by `make golden`, never edited
-  by hand; `test/golden/SOURCE` says which commits it came from.
+  by hand; `test/golden/SOURCE` says which commits it came from, so
+  commit those repos first: run before then, it says "with uncommitted
+  changes". A new fixture there may need adding to `format.test.ts`'s
+  list of the glob's order.
+- **`foldCI` (`text.ts`) is the case mapping names are sorted by**:
+  Unicode simple lowercase per code point, as besm2_fmt's `Utf8_Case`
+  (PLAN.md Phase 16). Don't lower with `toLowerCase` on a whole name:
+  it gives full mappings and a final sigma.
 - **A new YAML key** goes into the Ada besm2_fmt first, then the
   Oberon-2 ports (obesm2_fmt, obesm2_fmt2, pobesm2_fmt2), the Scheme
   `besm2-rst*.scm`, and besm2_cg_po (each in its own repo, with the

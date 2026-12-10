@@ -232,6 +232,7 @@ test("fmt2: the glob's order is bash's", () => {
   assert.deepEqual(
     fixtures.filter((f) => f.endsWith("-2e")),
     [
+      "casefold-2e",
       "composite-2e",
       "composite-multi-doc-2e",
       "empty-items-2e",

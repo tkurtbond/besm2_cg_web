@@ -206,7 +206,9 @@ The file's characters and mecha as the formatters print the saved
 file, in reST grid tables, terse reST, groff tbl in a raw ms block, or
 an h-m-m outline, chosen with **Format:**. It is the same text
 `besm2_calc_po` (with no option, `-t`, `-m` or `-H`) and pobesm2_fmt2
-make of the file, kept up to date as you work.
+make of the file, kept up to date as you work. Names are sorted
+ignoring case by Unicode's simple lowercase, so "Élan" sorts with
+"élan", as besm2_fmt and pobesm2_fmt2 sort them.
 
 - **Copy** puts all of it on the clipboard.
 - **Save...** downloads it, suggesting the file's name with `.rst` or

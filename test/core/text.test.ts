@@ -96,13 +96,17 @@ check(
   "LessCI: the empty rope comes first",
 );
 check(less("Zebra", "Élan"), "LessCI: ASCII before a UTF-8 lead byte");
-// The Ada To_Lower folding: "É" is C3 89, and C3 is folded to E3, past
-// "“" (E2 80 9C), which isn't folded.
+// UTF-8 case mapping (besm2_fmt's PLAN.md §10): "é" (C3 A9) is
+// before "“" (E2 80 9C), and "É" is lowered to it, so "Élan" is too.
+// The old Latin-1 byte fold lowered C3 to E3, past E2.
 check(
-  less("“quoted”", "Élan"),
-  "LessCI folds UTF-8 lead byte C3 as Ada's To_Lower does",
+  less("Élan", "“quoted”"),
+  "LessCI lowers É to é, before a left double quotation mark",
 );
-check("“quoted”".toLowerCase() > "Élan".toLowerCase(), "(toLowerCase doesn't)");
+check(less("éclair", "Élan"), "LessCI: éclair before Élan");
+check(!less("ÉLAN", "élan") && !less("élan", "ÉLAN"), "LessCI: ÉLAN = élan");
+check(less("ängst", "Ärger"), "LessCI: ängst before Ärger");
+check(less("σάλος", "Σκιά"), "LessCI lowers Greek capitals");
 check(
   T.lessCI(
     "The Same Long Prefix, continued in a second leaf, ending in A",
@@ -111,8 +115,17 @@ check(
   "LessCI across several leaves",
 );
 check(
-  T.foldCI("A×") === "a\u00e3\u0097",
-  "FoldCI gives the folded UTF-8 bytes, one character each",
+  T.foldCI("A×É") === "a\u00c3\u0097\u00c3\u00a9",
+  "FoldCI gives the lowered UTF-8 bytes, one character each",
+);
+check(T.foldCI("\u0130") === "i", "FoldCI: U+0130's simple lowercase is i");
+check(
+  T.foldCI("\u{10400}") === "\u00f0\u0090\u0090\u00a8",
+  "FoldCI lowers outside the BMP (Deseret)",
+);
+check(
+  T.foldCI("ΣΑ") === "\u00cf\u0083\u00ce\u00b1",
+  "FoldCI: Σ is σ, not final ς",
 );
 
 {

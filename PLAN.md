@@ -1102,6 +1102,40 @@ Done (2026-11-15):
   changed after failing `sha256sum -c`. No release is made without
   the user's go-ahead; the version is 0.1.0.
 
+## Phase 16 UTF-8 case mapping [done]
+
+Done (2026-12-10), following besm2_fmt's PLAN.md §10, pobesm2_fmt2 and
+besm2_cg_po: names are sorted ignoring case by lowering every code
+point to its Unicode simple lowercase, then comparing the UTF-8 bytes,
+which is code-point order. Before, `foldCI` lowered bytes as the Ada
+`To_Lower` did, Latin-1 capitals C0..DE included, so "Élan" sorted
+before "éclair" and after "“Quoted”", and Greek or Cyrillic capitals
+weren't lowered at all.
+
+- **`text.ts` `foldCI`** lowers each code point with `toLowerCase`,
+  which gives the full mapping, and keeps one code point for one: the
+  only difference among the characters Node knows is U+0130 (I with
+  dot above), whose full lowercase is two code points and simple
+  lowercase "i", so it is mapped to "i" by hand. Then UTF-8, one
+  character a byte, as before. Invalid UTF-8 can't reach it: a string
+  is code points, and a lone surrogate is lowered to itself and
+  encoded as before.
+- **The goldens**: `make golden` brought pobesm2_fmt2's new fixture
+  `casefold-2e` (Élan/éclair, Ärger/ängst, Σκιά/σάλος, and an entity
+  named "Sofía Weiß — Σκιά") and the changed `synthetic-2e` and
+  `files*` outputs, where "élan vital" now sorts before "“Quoted”
+  Power". `format.test.ts`'s list of the glob's order has
+  `casefold-2e` first.
+- **Checks** in `text.test.ts`: é before “, éclair before Élan, ÉLAN =
+  élan, ängst before Ärger, σάλος before Σκιά, `foldCI`'s bytes for
+  "A×É", U+0130, Deseret (outside the BMP) and "ΣΑ" (σ, not the final
+  ς that `toLowerCase` gives a whole word). Planted, failing: the old
+  byte fold failed 106 tests (the 9 new checks, and every
+  `casefold-2e`, `synthetic-2e` and `files*` golden); without the
+  U+0130 case, that check alone failed.
+- **Unicode versions** (a finding, below): the browser's tables may be
+  older than the UCD 18.0.0 the Ada tables came from.
+
 ## Testing
 
 - `make test`: `src/core` under Node against `testdata/` and
@@ -1234,6 +1268,17 @@ ova_cg_web's "Findings" are taken as known and not repeated.
   node that isn't a scalar. Recorded as bug 1 in besm2_cg_po's
   `BESM2_CG_PO-BUGS.md` and bug 2 in pobesm2_fmt2's
   `POBESM2_FMT2-BUGS.md`; not a case this port's tests use.
+
+- **`toLowerCase` knows the browser's Unicode, not the UCD's**
+  (2026-12-10): Node 24.18.0 has ICU 78.3 and Unicode 17.0, and
+  besm2_fmt's case tables come from UCD 18.0.0. A throwaway script
+  compared `String.fromCodePoint(c).toLowerCase()` with
+  UnicodeData.txt's simple lowercase for every code point: they
+  differ for U+0130 (handled in `foldCI`) and for the 20 capitals
+  Unicode 18.0 added (U+A7DD, U+A7E2, U+AB6C, U+AB6D and some of
+  U+1DF40..U+1DF7E), which this page leaves as they are where
+  besm2_fmt lowers them. A name starting with one sorts differently
+  until the browser's Unicode catches up; no fixture has one.
 
 ## Open questions
 

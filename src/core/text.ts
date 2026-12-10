@@ -2,7 +2,7 @@
 // the port of besm2_cg_po's Besm2Text (itself pobesm2_fmt2's).
 //
 // The Oberon adds to Ropes decimal integers, the width of UTF-8 text in
-// characters, the Ada version's trimming and case folding, a growable
+// characters, the Ada version's trimming, UTF-8 case mapping, a growable
 // list of ropes with Join and a stable sort, and a flat copy. Here a
 // list is a plain string[], and the flat copy (Chars) isn't needed.
 //
@@ -60,24 +60,37 @@ export function utf8(s: string): number[] {
   return b;
 }
 
-/** s's UTF-8 bytes with every byte lowered as the Ada To_Lower lowers
- *  it, which names are sorted by: A..Z, and also the Latin-1 capitals
- *  C0..DE but D7. In UTF-8 those are lead bytes, so this doesn't lower
- *  non-ASCII letters, but it does move names starting with some of
- *  them relative to others, as in the Ada version.
+/** The simple lowercase of the code point c (UnicodeData.txt's field
+ *  13), as besm2_fmt's Utf8_Case.Lower maps it: one code point for one.
+ *  toLowerCase gives the full mapping, which differs only for U+0130
+ *  (I with dot above), whose full lowercase is two code points and
+ *  simple lowercase "i". Node and the browsers know the Unicode version
+ *  of their ICU, which may lag the UCD the Ada tables were made from:
+ *  Node 24's Unicode 17 lacks the 20 mappings that Unicode 18.0 added
+ *  (PLAN.md, "UTF-8 case mapping"). */
+function lowerCodePoint(c: number): number {
+  if (c === 0x130) return 0x69;
+  const l = String.fromCodePoint(c).toLowerCase();
+  const lc = l.codePointAt(0)!;
+  return l.length === String.fromCodePoint(lc).length ? lc : c;
+}
+
+/** s lowered for comparing, as the Ada CI_Less and the Oberon FoldCI
+ *  lower names: every code point to its simple lowercase, then UTF-8.
  *
- *  The Oberon's FoldCI gives a rope of those bytes, which may not be
- *  UTF-8; here they are a string of one character per byte
- *  (U+0000..U+00FF), so that === and < compare them as Ropes.Compare
- *  does, bytewise. It is for comparing, not showing; for ASCII it is s
- *  lowered. (ova_cg_web's foldCI.) */
+ *  The Oberon's FoldCI gives a rope of UTF-8 bytes; here they are a
+ *  string of one character per byte (U+0000..U+00FF), so that === and
+ *  < compare them as Ropes.Compare does, bytewise, which for UTF-8 is
+ *  code-point order. It is for comparing, not showing; for ASCII it is
+ *  s lowered. Before 2026-12-10 it lowered bytes as the Ada To_Lower
+ *  does, Latin-1 capitals C0..DE included, which moved names starting
+ *  with some UTF-8 letters (ova_cg_web's foldCI still does). */
 export function foldCI(s: string): string {
+  let l = "";
+  for (const ch of s)
+    l += String.fromCodePoint(lowerCodePoint(ch.codePointAt(0)!));
   let r = "";
-  for (const c of utf8(s)) {
-    const lower =
-      (c >= 0x41 && c <= 0x5a) || (c >= 0xc0 && c <= 0xde && c !== 0xd7);
-    r += String.fromCharCode(lower ? c + 32 : c);
-  }
+  for (const c of utf8(l)) r += String.fromCharCode(c);
   return r;
 }
 
